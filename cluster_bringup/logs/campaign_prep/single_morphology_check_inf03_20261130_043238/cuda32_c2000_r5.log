@@ -1,0 +1,50 @@
+Starting Genesis
+Executable:         /storage2/home/kchlasta/single-morph-v260/./genesis/src/nxgenesis
+The diskio library uses the netcdf-version 3.4 library, which is provided
+"as is" under the terms of distribution and usage by UCAR/Unidata.
+Please see src/diskio/interface/netcdf/netcdf-3.4/copyright.html
+for the full notice.
+
+The kinetics library is copylefted under the LGPL, see kinetics/COPYRIGHT.
+
+Simulation Script:  genesis/Scripts/benchmark/hh_multicompartment_createmap.g
+<genesis/Scripts/benchmark/hh_multicompartment_createmap.g> line 63
+** Error - CastToInt: Error casting '', using 0
+<genesis/Scripts/benchmark/hh_multicompartment_createmap.g> line 67
+** Error - Error promoting '' to INT, using 0
+<genesis/Scripts/benchmark/hh_multicompartment_createmap.g> line 78
+** Error - CastToInt: Error casting '', using 0
+<genesis/Scripts/benchmark/hh_multicompartment_createmap.g> line 79
+** Error - CastToInt: Error casting '', using 0
+<genesis/Scripts/benchmark/hh_multicompartment_createmap.g> line 80
+** Error - CastToInt: Error casting '', using 0
+=== HH Multicompartment Benchmark ===
+Neurons:    1
+Comp/neuron: 2000
+Total comps: 2000
+Steps:      2000
+chanmode:   4
+
+/library
+/
+/library/cell
+/
+Building cables via createmap...
+changing clock [0] from 1 to 1e-05
+Configuring single hsolve (chanmode= 4 , N*NCOMP= 2000  comps)...
+ncompts:  2000
+time = 0.000000 ; step = 0          
+CUDA: device: NVIDIA A100-PCIE-40GB (sm_80, 108 SMs)
+CUDA: graph dispatch: tree loop on, per-step off
+CUDA: ready (2000 compartments, 22000 chips, fp32 kernels)
+CUDA: multiloop mode -- 2010 steps per dispatch
+CUDA: tree-elimination kernel ready (1 trees)
+CUDA MULTILOOP (tree): 2010 steps x 2 kernels | total 3017.3 ms | 1501.128 us/step
+time = 0.020100 ; step = 2010          
+completed 2010 steps in 3.028788 cpu seconds
+RESULT_T_TOTAL= 3.249378443
+RESULT_T_PER_STEP= 0.00161660619
+RESULT_VM_FAR= -0.06999693066
+RESULT_VM_SOMA= -0.07699368149
+
+=== done: N= 1  NCOMP= 2000  steps= 2000  chanmode= 4  ===

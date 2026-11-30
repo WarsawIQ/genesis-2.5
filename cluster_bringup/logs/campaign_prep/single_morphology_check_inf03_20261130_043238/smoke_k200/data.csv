@@ -1,0 +1,5 @@
+# node inf03; release v2.6.0; nxgenesis_nocl sha256 19d9733bbc00d1d21f06c099775a859402b50403e08412ec7ab72b7d22f02dac; nxgenesis sha256 4c899ad2433c1aa7fa629192fa3134c297e523ba1b60265c778274a3d502bcbd
+# gpu NVIDIA A100-PCIE-40GB; genesis/Scripts/benchmark/hh_multicompartment_createmap.g N=1, K=200, chanmode 4, binding: numactl --cpunodebind=0 --membind=0
+arm,ncomp,rep,wall_s,t_per_step_s,vm_soma,vm_far
+cpu,2000,1,0.219,0.0005481440042,0.02553468576,-0.06999412581
+cuda32,2000,1,0.968,0.003464718376,0.02553448826,-0.06999392807

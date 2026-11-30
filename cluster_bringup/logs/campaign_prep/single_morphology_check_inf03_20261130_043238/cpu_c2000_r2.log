@@ -1,0 +1,44 @@
+Starting Genesis
+Executable:         /storage2/home/kchlasta/single-morph-v260/./genesis/src/nxgenesis_nocl
+The diskio library uses the netcdf-version 3.4 library, which is provided
+"as is" under the terms of distribution and usage by UCAR/Unidata.
+Please see src/diskio/interface/netcdf/netcdf-3.4/copyright.html
+for the full notice.
+
+The kinetics library is copylefted under the LGPL, see kinetics/COPYRIGHT.
+
+Simulation Script:  genesis/Scripts/benchmark/hh_multicompartment_createmap.g
+<genesis/Scripts/benchmark/hh_multicompartment_createmap.g> line 63
+** Error - CastToInt: Error casting '', using 0
+<genesis/Scripts/benchmark/hh_multicompartment_createmap.g> line 67
+** Error - Error promoting '' to INT, using 0
+<genesis/Scripts/benchmark/hh_multicompartment_createmap.g> line 78
+** Error - CastToInt: Error casting '', using 0
+<genesis/Scripts/benchmark/hh_multicompartment_createmap.g> line 79
+** Error - CastToInt: Error casting '', using 0
+<genesis/Scripts/benchmark/hh_multicompartment_createmap.g> line 80
+** Error - CastToInt: Error casting '', using 0
+=== HH Multicompartment Benchmark ===
+Neurons:    1
+Comp/neuron: 2000
+Total comps: 2000
+Steps:      2000
+chanmode:   4
+
+/library
+/
+/library/cell
+/
+Building cables via createmap...
+changing clock [0] from 1 to 1e-05
+Configuring single hsolve (chanmode= 4 , N*NCOMP= 2000  comps)...
+ncompts:  2000
+time = 0.000000 ; step = 0          
+time = 0.020100 ; step = 2010          
+completed 2010 steps in 0.142696 cpu seconds
+RESULT_T_TOTAL= 0.2430585623
+RESULT_T_PER_STEP= 0.0001209246579
+RESULT_VM_FAR= -0.06999620807
+RESULT_VM_SOMA= -0.07699371857
+
+=== done: N= 1  NCOMP= 2000  steps= 2000  chanmode= 4  ===
