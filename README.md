@@ -4,11 +4,14 @@ GENESIS 2.5 runs existing GENESIS models on a GPU. It adds CUDA and OpenCL
 backends to `hsolve`, the compartmental solver of GENESIS 2.4, selected at run
 time, in single or double precision, with no change to model scripts, cell files
 or channel prototypes. A model the GPU cannot compute is reported and left to the
-CPU solver. Without a GPU backend it behaves as GENESIS 2.4, with two defects of
+CPU solver. Without a GPU backend it behaves as GENESIS 2.4, with three defects of
 the Hines solver and the quadratic cost of building large models fixed.
 
+- **Versions:** GENESIS 2.5 is the name of the software; v2.5 to v2.6.2 are its
+  releases. The paper's numbers were measured on v2.6.0, and v2.6.2 computes the
+  same results.
 - **Release:** [v2.6.2](https://github.com/WarsawIQ/genesis-2.5/releases/tag/v2.6.2),
-  with Linux binaries; archived at [10.5281/zenodo.23451767](https://doi.org/10.5281/zenodo.23451767)
+  with the source and Linux binaries; archived at [10.5281/zenodo.23451767](https://doi.org/10.5281/zenodo.23451767)
   (all versions: [10.5281/zenodo.21716630](https://doi.org/10.5281/zenodo.21716630)).
 - **Paper:** under review at SoftwareX
   ([revised manuscript](paper/submission-revision/manuscript_softwarex_revision.pdf)).
@@ -140,7 +143,7 @@ The same file lists the smaller issues, all fixed.
 ```sh
 sh reproduce/run_all.sh --cpu-only --quick   # 3 min, no GPU
 sh reproduce/run_all.sh --quick              # 14 min on an A100, NVIDIA GPU, CUDA 12.x
-sh reproduce/run_all.sh                      # 70 min, the paper's full sizes
+sh reproduce/run_all.sh                      # 70 min with the build (66 after it), the paper's full sizes
 ```
 
 `run_all.sh` runs the stages that measured the paper
@@ -162,9 +165,9 @@ verdicts work:
 |---:|---|---|---|---|
 | 1 | Section 4 | none: taken from the cited literature (source in `reproduce/claims.csv`) | - | - |
 | 2 | Section 2; Section 3 | `cluster_bringup/80_accel_regression.sh` | NVIDIA A40, any Linux machine | 1 min |
-| 26 | Table 3 | `cluster_bringup/campaign/E1_cross_simulator.sh` | NVIDIA A100, NVIDIA GPU with Arbor built for CUDA, NVIDIA GPU with the NVHPC CoreNEURON build | 65 min |
+| 29 | Section 3; Table 3 | `cluster_bringup/campaign/E1_cross_simulator.sh` | NVIDIA A100, NVIDIA GPU with Arbor built for CUDA, NVIDIA GPU with the NVHPC CoreNEURON build | 65 min |
 | 4 | Fig. 3; Section 3; abstract | `cluster_bringup/campaign/E2_ksweep.sh` | NVIDIA A100, NVIDIA A40 | 60 min |
-| 26 | Table 2; Table 4 | `cluster_bringup/campaign/E3_tables.sh` | NVIDIA A100, NVIDIA A40 | 60 min |
+| 30 | Fig. 2; Table 2; Table 4 | `cluster_bringup/campaign/E3_tables.sh` | NVIDIA A100, NVIDIA A40 | 60 min |
 | 2 | Fig. 5; Section 4 | `cluster_bringup/campaign/E3c_cpu.sh` | any Linux machine | 45 min |
 | 6 | Fig. 4; Section 3 | `cluster_bringup/campaign/E4_fp64_cost.sh` | NVIDIA A100, NVIDIA A40 | 25 min |
 | 17 | Section 3 | `cluster_bringup/campaign/E5_long_run.sh` | NVIDIA A100 | 35 min |
@@ -177,6 +180,9 @@ verdicts work:
 | 1 | Section 2 | `cluster_bringup/campaign/e9_rusticl_perstep.sh` | AMD Radeon 890M (OpenCL) | 5 min |
 | 5 | Section 2 | `cluster_bringup/campaign/host_kernel_profile.sh` | NVIDIA A100 | 10 min |
 | 2 | Section 3 | `cluster_bringup/campaign/numa_check.sh` | any Linux machine | 10 min |
+| 4 | Table 4 | `cluster_bringup/campaign/single_morphology_check.sh` | NVIDIA A100 | 5 min |
+| 2 | Section 3 | `cluster_bringup/coreneuron/rate_vs_walltime.sh` | NVIDIA GPU with Arbor built for CUDA | 20 min |
+| 4 | Section 3 | `cluster_bringup/coreneuron/vm_cross_check.sh` | NVIDIA GPU with Arbor built for CUDA | 20 min |
 | 1 | Section 2 | `genesis/src/hines/opencl/ocl_hsolve.c` | any Linux machine | - |
 <!-- claims-table:end -->
 

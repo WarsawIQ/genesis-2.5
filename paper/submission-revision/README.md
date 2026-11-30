@@ -20,7 +20,7 @@ marked. `make_package.sh` writes both into `em/`.
 |---|---|---|
 | `em/manuscript_softwarex_revision.tex` | Revised manuscript (unmarked, editable source file) | one file: `numbers.tex` and `bibliography.tex` pasted in, figures referenced as PNG |
 | `em/fig_architecture.png` ... `em/fig_construction.png` | Figure | Figures 1-5 in this order: architecture, trees, runlength, crossover, construction (600 dpi) |
-| `em/manuscript_marked_up.pdf` | Revised manuscript (marked up) | latexdiff against the version the reviewers read (4452b40, 23 August), with every number written out |
+| `em/manuscript_marked_up.pdf` | Revised manuscript (marked up) | latexdiff against the version the reviewers last read (924524b, the first revision of 21 October), with every number of both versions written out |
 | `highlights.txt` | Highlights (in the first submission: Supplementary material) | 3-5 bullets, each at most 85 characters, values from the claim map |
 | `<private>/submission/response_to_reviewers.pdf` | Response to Reviewers | point by point; the review panel also takes a reply under each reviewer |
 | `<private>/submission/cover_letter.pdf` | Cover Letter | |

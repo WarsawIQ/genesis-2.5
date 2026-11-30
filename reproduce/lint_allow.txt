@@ -28,3 +28,6 @@ about █\d+█ minutes|claims, █\d+█ for the	# how long the reproduction pa
 ^\s*█\d+(\\,\d{3})?█ &	# a table row label: the model size of that row
 & █1█ \\\\|below █1█ is	# the reference arm of a relative column, 1 by definition
 one step \(█50█\\,\\textmu s\)	# VAnet2's time step (dt = 50e-6 in VAnet2-batch-1solver.g), a model parameter
+█\d+█\\,ms(\)| of simulated)	# a run length in simulated time, steps times the time step (dt = 10e-6 in hh_multicompartment_createmap.g), a model parameter
+steps of █10█\\,\\textmu s	# the tree model's time step (DT = 10e-6 in hh_multicompartment_createmap.g), a model parameter
+\$-█(70|65)█\$\\,mV	# the potentials the Hodgkin-Huxley rate formulas are written about, model parameters

@@ -16,6 +16,7 @@
 \usepackage{amssymb}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{float}
 \usepackage{xcolor}
 \newcommand{\hte}{\texttt{hines\_\allowbreak tree\_\allowbreak eliminate}}
 \newcommand{\ccm}{\texttt{chip\_\allowbreak channel\_\allowbreak multiloop}}
@@ -46,17 +47,17 @@
 %% about 100 words (R10). One speed number, one correctness number, one limit.
 GENESIS is a long-established compartmental neural simulator. GENESIS~2.5 adds
 optional CUDA and OpenCL backends to its \texttt{hsolve} solver, including a GPU
-Hines elimination for dendritic-tree populations, without changes to existing models
-or scripts. On 160\,000 compartments over 10\,000 steps an NVIDIA A100 runs
+Hines elimination for dendritic-tree populations, without changes to existing models.
+On 160\,000 compartments over 10\,000 steps (100\,ms) an NVIDIA A100 runs
 \claim{e2_max_e2e_a100}$\times$ faster end to end than the CPU solver. In double
 precision it matches the CPU solver to ten significant figures. Spiking networks with
 zero axonal delay run slower, because the host delivers spikes every step. The release
-also makes model construction linear in the common case and fixes three Hines-solver
+makes model construction linear in the common case and fixes three Hines-solver
 defects of GENESIS~2.4.
 \end{abstract}
 
 \begin{keyword}
-GENESIS \sep PGENESIS \sep compartmental neural simulation \sep Hines solver \sep GPU \sep CUDA \sep OpenCL
+GENESIS \sep compartmental neural simulation \sep Hines solver \sep GPU \sep CUDA \sep OpenCL
 \end{keyword}
 
 \end{frontmatter}
@@ -64,7 +65,7 @@ GENESIS \sep PGENESIS \sep compartmental neural simulation \sep Hines solver \se
 \section*{Required Metadata}
 \section*{Current code version}
 
-\begin{table}[!h]
+\begin{table}[H]
 \begin{tabular}{|l|p{6.0cm}|p{6.0cm}|}
 \hline
 \textbf{Nr.} & \textbf{Code metadata description} & \textbf{Please fill in this column} \\
@@ -87,6 +88,7 @@ C8 & Support email for questions & karol@chlasta.pl \\
 \hline
 \end{tabular}
 \caption{Code metadata (mandatory)}
+\label{tab:code}
 \end{table}
 
 \textbf{Main text}\\
@@ -110,9 +112,7 @@ last changed in 2019). It is not an official release of the GENESIS project. Its
 continues GENESIS~2. GENESIS~3 took a different path, a modularisation of the simulator
 into stand-alone components based on the Neurospaces
 project~\cite{cornelis2007dendrite,cornelis2008cbi,cornelis2011,cornelis2012python,cornelis2013interop};
-GENESIS~2.5 keeps the code base of GENESIS~2.4 and runs its scripts unchanged. This paper
-describes release v2.6.2 of GENESIS~2.5; its numbers were measured on v2.6.0, whose
-computations v2.6.2 keeps (Section~3). The second
+GENESIS~2.5 keeps the code base of GENESIS~2.4 and runs its scripts unchanged. The second
 author has used GENESIS and PGENESIS since his doctoral work~\cite{wojcik2004lsm} and
 met its maintainer, Dave Beeman, at the EU Advanced Course in Computational
 Neuroscience in \'Obidos in 2001; the first author completed his PhD under the second
@@ -121,6 +121,12 @@ we offered the work to the original project: the fixes as a pull request, and
 the whole release as its next version. Dave Beeman had not replied by the time we
 submitted this revision; the solver and construction fixes are open as pull request
 \href{https://github.com/genesis-sim/genesis-2.4/pull/7}{\#7} in that repository.
+
+\textbf{Versions.} %% R2-1, R3-13 (second round)
+GENESIS~2.5 is the name of the software; v2.5 to v2.6.2 are its releases. The current
+release is v2.6.2 (Table~\ref{tab:code}). Every number in this paper was measured on
+release v2.6.0, archived at \url{https://doi.org/10.5281/zenodo.23298087};
+Section~3 shows that v2.6.2 computes the same results.
 
 \textbf{Alternatives.} NEURON~\cite{hines1997neuron} with its engine
 CoreNEURON~\cite{kumbhar2019coreneuron} and Arbor~\cite{arbor2019} run compartmental
@@ -236,13 +242,15 @@ A100 and \claim{e8_gain_tree_k5000_a40}\,$\pm$\,\claim{e8_gain_tree_k5000_a40_sd
 the A40, which is within the noise. Graphs change no result, so they are on by default
 for the tree loop. On the spiking network they make no difference within error
 (\claim{e8_gain_spiking_a100}\,$\pm$\,\claim{e8_gain_spiking_a100_sd}\%). There the
-cost is the host's event delivery and the synchronisation it forces every step. Moving
-spike delivery to the device is the next step for that workload.
+cost is the host's event delivery and the synchronisation it forces every step.
 
 \item Software functionalities
 
 \textbf{Precision.} %% R4
-Single precision is the default. \texttt{GENESIS\_\allowbreak GPU\_\allowbreak PRECISION=fp64} selects double
+Single precision is the default: every device we tested computes in it, an integrated
+GPU may offer no double precision (below), and double precision takes up to
+\claim{e2_fp64_cost_a40}$\times$ the fp32 time (Section~3(a)) without bringing the GPU
+closer to the CPU's spike train (Section~3(d)). \texttt{GENESIS\_\allowbreak GPU\_\allowbreak PRECISION=fp64} selects double
 precision at run time in the same binary, and a device without it refuses with a
 message and computes on the CPU. In fp64 the GPU reproduces the CPU solver to every
 printed digit (ten significant figures) on our verification models; in fp32 it agrees
@@ -251,8 +259,9 @@ tested. Synaptic weights and
 plasticity are computed by the synapse objects on the host in double precision in every
 mode. Only the resulting activation reaches the device. Section~3 measures the cost of
 double precision on each card and compares the two precisions over a 10\,s run.
-Runs longer than 10\,s, with or without plasticity, and PGENESIS runs in which several
-MPI ranks share one GPU have not been tested.
+Runs longer than 10\,s, with or without plasticity, have not been tested. Neither has
+any GPU run under PGENESIS, with one MPI rank per GPU or with several; PGENESIS is
+unchanged from GENESIS~2.4 and ran on the CPU only.
 
 \textbf{Portability.} %% R7
 The OpenCL backend runs the same kernels on any OpenCL~1.2 device. We test it on the
@@ -289,7 +298,9 @@ call /net/solver SETUP
 \end{verbatim}}
 
 runs on the GPU when started with \texttt{nxgenesis} (CUDA) or
-\texttt{nxgenesis\_ocl} (OpenCL) from the release. Batching and precision are chosen
+\texttt{nxgenesis\_ocl} (OpenCL) from the release. Each release provides the source and,
+from v2.6.0 on, these binaries built for Linux x86\_64, with checksums
+(Table~\ref{tab:exec}). Batching and precision are chosen
 when the run starts, for example
 
 {\footnotesize\begin{verbatim}
@@ -305,13 +316,20 @@ a model the device cannot compute is reported and run on the CPU.
 \item Illustrative examples
 %% 1250 words. R3, R5, R8, R9; all numbers from the campaign on v2.6.0-rc1.
 
-Every number in this section was measured on release v2.6.0 on the UMCS ``Lunar''
-cluster (inf02: Xeon Gold 6342 and NVIDIA A40; inf03: Xeon Platinum 8358 and NVIDIA
-A100). Release v2.6.2, which the metadata cite,
-fixes all the defects found during the work on this paper and computes the same
-results: on both cards its fp32 output is byte-identical to that of v2.6.0, and its
+The measurements ran on the UMCS ``Lunar'' cluster (inf02: Xeon Gold 6342 and NVIDIA
+A40; inf03: Xeon Platinum 8358 and NVIDIA A100). Release v2.6.2 fixes all the defects
+found during the work on this paper and computes the same results as the measured
+v2.6.0: on both cards its fp32 output is byte-identical to that of v2.6.0, and its
 fp64 output agrees with the CPU solver to $10^{-10}$\,V.
-CPU arms are single-threaded. Times are wall-clock times of the whole process,
+
+CPU arms are single-threaded, because \texttt{hsolve} is serial: every speedup below is
+against one CPU core, not against a whole node. %% R3-10
+The CPU arms use the same \texttt{hsolve}
+mode as the GPU arms (\texttt{chanmode~4}). On the trees \texttt{chanmode~3} is faster
+still by \claim{cpu_cm4_over_cm3_trees}$\times$, so against it the tree speedups would
+be smaller by that factor, while \texttt{chanmode~1}, our CPU reference before this
+revision, is \claim{cpu_cm1_over_cm4_trees}$\times$ slower with the same voltages.
+Times are wall-clock times of the whole process,
 and each value is a mean over replicates run in interleaved order. All runs, CPU arms
 included, were bound to the GPU's NUMA node, so both arms of a speedup used the same
 socket. A speedup is the ratio of two means; its uncertainty combines the two arms'
@@ -319,11 +337,7 @@ relative sample standard deviations in quadrature. On inf02 the A40's socket is 
 slower one: a CPU arm takes \claim{numa_socket_penalty_inf02}$\times$ as long there as
 on the other socket, so against a CPU arm on the other socket the A40's speedups would
 be that much smaller. On inf03 the GPU's socket is slightly faster
-(\claim{numa_socket_penalty_inf03}$\times$). The CPU arms use the same \texttt{hsolve}
-mode as the GPU arms (\texttt{chanmode~4}). On the trees \texttt{chanmode~3} is faster
-still by \claim{cpu_cm4_over_cm3_trees}$\times$, so against it the tree speedups would
-be smaller by that factor, while \texttt{chanmode~1}, our CPU reference before this
-revision, is \claim{cpu_cm1_over_cm4_trees}$\times$ slower with the same voltages.
+(\claim{numa_socket_penalty_inf03}$\times$).
 
 \begin{enumerate}
 \item Speed on populations of cells
@@ -331,8 +345,14 @@ revision, is \claim{cpu_cm1_over_cm4_trees}$\times$ slower with the same voltage
 
 Table~\ref{tab:single} gives the speedups for the single-compartment network, and
 Fig.~\ref{fig:trees} those for the dendritic trees, end to end and for the step phase
-alone. The end-to-end gain grows with run length as the fixed setup cost is amortised
-(Fig.~\ref{fig:runlength}). On the longest run of Fig.~\ref{fig:runlength} the speedup
+alone. Fig.~\ref{fig:trees} is a short run of 200 steps (2\,ms), where
+the fixed setup cost weighs most: CUDA overtakes the CPU end to end between
+$N=1000$ and $N=2000$ trees on the A100 (\claim{e3_t2_cuda_a100_n1000}$\times$ and
+\claim{e3_t2_cuda_a100_n2000}$\times$) and between $N=2000$ and $N=3000$ on the A40
+(\claim{e3_t2_cuda_a40_n2000}$\times$ and \claim{e3_t2_cuda_a40_n3000}$\times$). %% R3-8
+The end-to-end gain grows with run length as the fixed setup cost is amortised
+(Fig.~\ref{fig:runlength}). On the longest run of Fig.~\ref{fig:runlength},
+10\,000 steps of 10\,\textmu s or 100\,ms of simulated time, the speedup
 is \claim{e2_max_e2e_a40}$\times$ on the A40 and \claim{e2_max_e2e_a100}$\times$ on the
 A100. Double precision takes \claim{e2_fp64_cost_a40}$\times$ the fp32 time on the A40
 and \claim{e2_fp64_cost_a100}$\times$ on the A100.
@@ -383,15 +403,34 @@ does so at least once per step, the same per-step exchange that keeps GENESIS fr
 gaining on the GPU. We did not profile Arbor to confirm that this is where its time
 goes.
 
-On the dendritic trees GENESIS pays more than Arbor at setup and less per step. In
-single precision it is slower than Arbor on short runs and faster beyond
+%% R3-7 (second round): how the equivalence of the arms was established.
+The arms are independent implementations of one published benchmark, so
+Table~\ref{tab:sim} compares throughput in a common regime, not identical trajectories.
+Every arm has the same cells, inputs per cell and external drive. NEURON and CoreNEURON
+on the CPU fire at \claim{e1_rate_nrn_hz}\,Hz with the same spike count, CoreNEURON on
+the GPU at \claim{e1_rate_cn_gpu_hz}\,Hz, because the cell permutation its GPU path
+requires reorders event delivery, Arbor at \claim{e1_rate_arbor_hz}\,Hz and GENESIS at
+\claim{e5_rate_cpu_hz}\,Hz (Section~3(d)). For the tree model we compared the first
+action potential of one cell. NEURON and Arbor agree to
+\claim{vm_ap_peak_neuron_arbor_mv}\,mV at the peak; GENESIS peaks
+\claim{vm_ap_peak_genesis_lower_mv}\,mV lower and fires at
+\claim{vm_rate_genesis_hz}\,Hz against \claim{vm_rate_neuron_hz}\,Hz, because its
+Hodgkin--Huxley rates are written about $-70$\,mV where NEURON's use $-65$\,mV. Firing
+does not enter the cost of a model without synapses: with the current on, the GPU time
+of GENESIS is \claim{rate_insensitivity_genesis_gpu}$\times$ and that of Arbor
+\claim{rate_insensitivity_arbor_gpu}$\times$ the time with it off. Traces, script and figure:
+\path{cluster_bringup/logs/vmcross}, \path{paper/figures/fig14_vm_equivalence.png}.
+
+On the dendritic trees GENESIS pays more than Arbor at setup and less per step. Arbor
+always computes in double precision. At that precision GENESIS is slower at every run
+length we measured, taking \claim{e4_fp64_over_arbor_a100}$\times$ Arbor's time on the
+A100 and \claim{e4_fp64_over_arbor_a40}$\times$ on the A40 at the longest run
+(Fig.~\ref{fig:crossover}). %% R3-15: the matched-precision result first
+In single precision it is slower than Arbor on short runs and faster beyond
 \claim{e4_crossover_ms_a100}\,ms of simulated time on the A100 and
 \claim{e4_crossover_ms_a40}\,ms on the A40; at the longest run it takes
 \claim{e4_g32_over_arbor_a100}$\times$ Arbor's time on the A100 and
-\claim{e4_g32_over_arbor_a40}$\times$ on the A40 (Fig.~\ref{fig:crossover}). In double
-precision, which Arbor always uses, GENESIS is slower at every run length we measured,
-taking \claim{e4_fp64_over_arbor_a100}$\times$ Arbor's time on the A100 and
-\claim{e4_fp64_over_arbor_a40}$\times$ on the A40 at the longest run.
+\claim{e4_g32_over_arbor_a40}$\times$ on the A40.
 
 We profiled GENESIS and CoreNEURON on one CPU core (E6). GENESIS is faster on both
 workloads, \claim{e6_cn_over_g_spk}$\times$ on the network and
@@ -426,7 +465,8 @@ Arbor 0.10.0 & A100 & \claim{e1_arbor_gpu_s}\,$\pm$\,\claim{e1_arbor_gpu_s_sd} &
 \caption{Vogels--Abbott COBAHH network~\cite{vogels2005signal,brette2007simulation},
 4000 cells, 5\,s: wall time of every arm in one session on inf03 (E1, 5 replicates,
 interleaved). Relative: wall time over that of GENESIS with one solver per layer on
-the CPU; below 1 is faster.}
+the CPU; below 1 is faster. ``As published'' is the benchmark's original script, which
+builds one solver per cell.}
 \label{tab:sim}
 \end{table}
 
@@ -440,17 +480,17 @@ the CPU; below 1 is faster.}
 
 \item When to use the GPU %% R5
 
-Table~\ref{tab:regimes} gathers what the measurements above say about where the
-accelerator pays off and where it does not.
+Table~\ref{tab:regimes} summarises where the accelerator pays off and where it does
+not.
 \begin{table}[!h]
 \centering\small
 \begin{tabular}{>{\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.8cm}}
 \toprule
 Workload & GPU? & Why \\
 \midrule
-One detailed morphology, or fewer than about \claim{regime_trees_min_n} trees & No & too few trees to fill the device; below the threshold the GPU is slower (Fig.~\ref{fig:trees}) \\
-Population of dendritic trees & Yes, from about \claim{regime_trees_min_n} cells (200 steps) & many trees fill the device (Fig.~\ref{fig:trees}) \\
-Isopotential cells without synapses & Yes & \claim{regime_single_max}$\times$ at $N=50\,000$ (Table~\ref{tab:single}) \\
+One detailed morphology & No: \claim{single_morph_e2e_slower_c2000}$\times$ to \claim{single_morph_e2e_slower_c8000}$\times$ slower & a tree gets one thread, so one cell uses one thread of the device; one cell of 2000 or 8000 compartments on the A100, per step \claim{single_morph_step_slower_c2000}$\times$ and \claim{single_morph_step_slower_c8000}$\times$ slower \\
+Population of dendritic trees, 200 steps & Yes, from $N=\claim{regime_trees_min_n_a100}$ on the A100 and $N=\claim{regime_trees_min_n_a40}$ on the A40 & below that too few trees fill the device and the GPU is slower; the break-even lies between that size and the one measured before it (Fig.~\ref{fig:trees}) \\
+Isopotential cells without synapses & Yes & \claim{e3_t1_cuda_a40_n50000}$\times$ on the A40 and \claim{e3_t1_cuda_a100_n50000}$\times$ on the A100 at $N=50\,000$ (CUDA, Table~\ref{tab:single}) \\
 Spiking network, zero axonal delay & No: \claim{e1_g_gpu32_1s_rel}$\times$ slower & spikes are exchanged every step, so every step is a dispatch (Table~\ref{tab:sim}) \\
 Long runs & Gain grows with length & the fixed setup cost is amortised (Fig.~\ref{fig:runlength}) \\
 \bottomrule
@@ -495,7 +535,8 @@ in the text from those files, and a lint lists any number typed by hand.
 hardware and computes the same numbers from the new data with the same code, beside
 the published ones: about 14 minutes on an A100, build included, for
 Table~\ref{tab:single}, the run-length speedup and CUDA Graphs, and about 70 minutes
-at the paper's full sizes (NVIDIA GPU, CUDA~12.x). Run so from a fresh clone, the
+at the paper's full sizes, about 66 minutes of it after the build (NVIDIA GPU,
+CUDA~12.x). Run so from a fresh clone, the
 10\,s simulations of Section~3(d) gave back the published spike trains spike for
 spike. With \texttt{--cpu-only} it measures the results that need no GPU in
 about three minutes on any Linux machine, and the same path runs in a container (\texttt{docker build -t genesis25-cpu . \&\& docker run
@@ -504,7 +545,9 @@ GENESIS experiments~\cite{chlasta2023pipeline}. Both run in the repository's CI 
 commit. A generated table in the README says which results need which hardware. The
 comparison simulators and the reference model are built by committed recipes with
 pinned versions and checksums. Rebuilding them from an empty directory reproduced the
-published CoreNEURON GPU run to the spike.
+published CoreNEURON GPU run to the spike. The measured release, v2.6.0, and the current
+one, v2.6.2, are archived at \url{https://doi.org/10.5281/zenodo.23298087} and
+\url{https://doi.org/10.5281/zenodo.23451767}.
 \end{enumerate}
 
 %% ===================================================================== 4
@@ -516,12 +559,15 @@ Two of the release's changes help every GENESIS user, with or without a GPU. The
 first is the solver fixes. In GENESIS~2.4, several cells under one \texttt{hsolve}
 silently gave wrong voltages under backward Euler: the first cell's were perturbed and
 the others were never computed. Under Crank--Nicolson the solve diverged or crashed.
-Networks are often built this way, so published results may be affected. GENESIS~2.5
+A model with one solver per cell is not concerned, and we have not examined versions
+before GENESIS~2.4. %% R3-12
+Networks are often built with one solver for many cells, so published results may be
+affected. GENESIS~2.5
 computes each cell exactly as if it were alone, which a committed test checks against
 a single-cell reference. A third defect stored, for a cell of one compartment under
 \texttt{chanmode~2}, the backward-Euler solution minus the previous voltage in place of
 the voltage. The fixes and their tests are open as a pull request to the original
-project (Section~1).
+project (Section~1), which its maintainers have not yet reviewed.
 
 The second is construction. Building a model took time quadratic in its size, growing
 as compartments$^{\claim{e3c_before_exponent_inf03}}$: 272\,000 compartments took
@@ -562,13 +608,14 @@ was measured up to 16\,000 cells, where one build already takes
 \item Conclusions
 %% ~170 words.
 
-GENESIS~2.5 runs existing GENESIS models on a GPU with no change to their SLI scripts,
-cell files or MPI workflows. The CUDA and OpenCL kernels execute \texttt{hsolve}'s own
+GENESIS~2.5 runs existing GENESIS models on a GPU with no change to their SLI scripts
+or cell files. The CUDA and OpenCL kernels execute \texttt{hsolve}'s own
 compiled program, in single or double precision chosen at run time. Populations of
 dendritic trees gain the most, up to \claim{e2_max_e2e_a100}$\times$ end to end. Single
 detailed morphologies and zero-delay spiking networks run slower on the GPU: the first
 has too few trees to fill the device, and the second needs host-side event delivery
-every step. For spiking networks the next step is spike delivery on the device. The
+every step. For spiking networks the next step is spike delivery on the device. GPU runs under
+PGENESIS and runs longer than 10\,s have not been tested. The
 solver and construction fixes help every GENESIS user and are open as a pull request to
 the original project. Every measured number in this paper can be regenerated from raw
 data in the repository, the hardware-independent ones on any Linux machine or in a
@@ -612,7 +659,7 @@ backend was developed.
 
 \section*{Current executable software version}
 
-\begin{table}[!h]
+\begin{table}[H]
 \begin{tabular}{|l|p{6.0cm}|p{6.0cm}|}
 \hline
 \textbf{Nr.} & \textbf{(Executable) software metadata description} & \textbf{Please fill in this column} \\
@@ -633,6 +680,7 @@ S7 & Support email for questions & karol@chlasta.pl \\
 \hline
 \end{tabular}
 \caption{Software metadata (optional)}
+\label{tab:exec}
 \end{table}
 
 \end{document}

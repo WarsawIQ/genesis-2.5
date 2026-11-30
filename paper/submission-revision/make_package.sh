@@ -14,8 +14,11 @@
 #                                        empty directory to prove it compiles
 #   em/                                  what Editorial Manager's revision asks for: the
 #                                        manuscript as one editable .tex with PNG figures,
-#                                        and manuscript_marked_up.pdf against the reviewed
-#                                        version (REVIEWED, default 4452b40 of 23 August)
+#                                        and manuscript_marked_up.pdf against the version
+#                                        the reviewers last read (REVIEWED, default 924524b,
+#                                        the first revision, submitted on 21 October; for
+#                                        the first submission: REVIEWED=4452b40
+#                                        REVIEWED_TEX=paper/manuscript_softwarex_submission.tex)
 # With <private dir> (softwarex-revision/), also <private dir>/submission/:
 #   response_to_reviewers.pdf, cover_letter.pdf   from the Markdown letters, which stay
 #                                        out of the public repository
@@ -32,7 +35,8 @@ DRAFT=${DRAFT:-0}
 LATEXMK=${LATEXMK:-latexmk}
 LATEXDIFF=${LATEXDIFF:-latexdiff}
 PDFTOCAIRO=${PDFTOCAIRO:-pdftocairo}
-REVIEWED=${REVIEWED:-4452b40}
+REVIEWED=${REVIEWED:-924524b}
+REVIEWED_TEX=${REVIEWED_TEX:-paper/manuscript_softwarex_revision.tex}
 cd "$ROOT"
 
 python3 reproduce/make_numbers.py --check > /dev/null
@@ -100,13 +104,18 @@ echo "latex_source.zip: $(unzip -l "$S/latex_source.zip" | tail -1 | awk '{print
 
 # 3b. what Editorial Manager asks of a revision: the manuscript as one editable
 # .tex with its figures as PNG (it builds its own PDF; a PDF is refused), and a
-# marked-up copy against the version the reviewers read (REVIEWED, 23 August)
+# marked-up copy against the version the reviewers last read (REVIEWED), with the
+# numbers of both versions written out, so a changed value shows as changed
 E=$S/em; rm -rf "$E"; mkdir -p "$E"
 D=$(mktemp -d "$ROOT/../.mkdiff.XXXXXX")
 for f in fig_architecture fig_trees fig_runlength fig_crossover fig_construction; do
     $PDFTOCAIRO -png -r 600 -singlefile "$Z/$f.pdf" "$E/$f"
 done
-git show "$REVIEWED:paper/manuscript_softwarex_submission.tex" > "$D/old.tex"
+git show "$REVIEWED:$REVIEWED_TEX" > "$D/old.tex"
+# the reviewed version's own numbers and bibliography, when it had them apart
+for f in numbers bibliography; do
+    git show "$REVIEWED:paper/$f.tex" > "$D/old_$f.tex" 2>/dev/null || : > "$D/old_$f.tex"
+done
 for f in $(git ls-tree --name-only "$REVIEWED" paper/figures/ | grep '\.png$'); do
     git show "$REVIEWED:$f" > "$D/$(basename "$f")"
 done
@@ -121,12 +130,17 @@ png = lambda t: re.sub(r"(\\includegraphics(?:\[[^\]]*\])?\{fig_\w+)\.pdf\}", r"
 # the editable copy: numbers.tex and bibliography.tex pasted in, figures as PNG
 flat = src.replace("\\input{numbers}", num).replace("\\input{bibliography}", bib)
 open(E + "/manuscript_softwarex_revision.tex", "w").write(png(flat))
-# the diff's new side: every \claim written out, so a changed value shows as changed
-vals = dict(re.findall(r"\\csname claim@(.+?)\\endcsname\{(.*)\}\s*$", num, re.M))
-new = re.sub(r"\\claim\{([^}]+)\}", lambda m: vals[m.group(1)],
-             src.replace("\\input{numbers}", "").replace("\\input{bibliography}", bib))
-old = open(D + "/old.tex").read()
-for name, t in (("old", old), ("new", png(new))):
+# both sides of the diff: every \claim written out with that version's own value
+def written_out(t, num, bib):
+    vals = dict(re.findall(r"\\csname claim@(.+?)\\endcsname\{(.*)\}\s*$", num, re.M))
+    t = "\n".join(re.sub(r"\s*(?<!\\)%%.*$", "", l) for l in t.split("\n")
+                  if not l.lstrip().startswith("%%"))
+    return re.sub(r"\\claim\{([^}]+)\}", lambda m: vals[m.group(1)],
+                  t.replace("\\input{numbers}", "").replace("\\input{bibliography}", bib))
+new = written_out(src, num, bib)
+old = written_out(open(D + "/old.tex").read(), open(D + "/old_numbers.tex").read(),
+                  open(D + "/old_bibliography.tex").read().rstrip("\n"))
+for name, t in (("old", png(old)), ("new", png(new))):
     # latexdiff breaks elsarticle's frontmatter: abstract and keywords become sections
     out = []
     for env, head in (("abstract", "Abstract"), ("keyword", "Keywords")):

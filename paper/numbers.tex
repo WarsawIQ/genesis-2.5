@@ -233,9 +233,10 @@
 \expandafter\def\csname claim@rate_insensitivity_arbor_gpu\endcsname{0.999}
 \expandafter\def\csname claim@vm_ap_peak_neuron_arbor_mv\endcsname{0.02}
 \expandafter\def\csname claim@vm_ap_peak_genesis_lower_mv\endcsname{4.6}
+\expandafter\def\csname claim@vm_rate_genesis_hz\endcsname{70}
+\expandafter\def\csname claim@vm_rate_neuron_hz\endcsname{10}
 \expandafter\def\csname claim@spiking_accelerable_fraction_pct\endcsname{59}
 \expandafter\def\csname claim@fp32_single_ap_v\endcsname{\ensuremath{2\times10^{-7}}}
-\expandafter\def\csname claim@single_morphology_slower_x\endcsname{20}
 \expandafter\def\csname claim@multicomp_build_n50000_s\endcsname{23.8}
 \expandafter\def\csname claim@ksweep_step_k5000\endcsname{116.2}
 \expandafter\def\csname claim@ocl_trails_cuda_pct_a40\endcsname{8}
@@ -423,4 +424,18 @@
 \expandafter\def\csname claim@e9_tr_rocm_n1000_x\endcsname{1.5}
 \expandafter\def\csname claim@e9_tr_rusticl_n1000_x\endcsname{1.1}
 \expandafter\def\csname claim@markram_microcircuit_neurons\endcsname{31\,000}
+\expandafter\def\csname claim@e1_nrn_cpu_spikes\endcsname{558824}
+\expandafter\def\csname claim@e1_arbor_gpu_spikes\endcsname{602720}
+\expandafter\def\csname claim@e1_cn_gpu_spikes\endcsname{592865}
+\expandafter\def\csname claim@e1_rate_nrn_hz\endcsname{27.9}
+\expandafter\def\csname claim@e1_rate_arbor_hz\endcsname{30.1}
+\expandafter\def\csname claim@e1_rate_cn_gpu_hz\endcsname{29.6}
+\expandafter\def\csname claim@e3_t2_cuda_a40_n2000\endcsname{0.98}
+\expandafter\def\csname claim@e3_t2_cuda_a40_n3000\endcsname{1.13}
+\expandafter\def\csname claim@e3_t2_cuda_a100_n1000\endcsname{0.96}
+\expandafter\def\csname claim@e3_t2_cuda_a100_n2000\endcsname{1.20}
+\expandafter\def\csname claim@single_morph_e2e_slower_c2000\endcsname{10.1}
+\expandafter\def\csname claim@single_morph_e2e_slower_c8000\endcsname{11.0}
+\expandafter\def\csname claim@single_morph_step_slower_c2000\endcsname{13}
+\expandafter\def\csname claim@single_morph_step_slower_c8000\endcsname{19}
 \providecommand{\claim}[1]{\ifcsname claim@#1\endcsname\csname claim@#1\endcsname\else\errmessage{claim #1 undefined}\fi}
