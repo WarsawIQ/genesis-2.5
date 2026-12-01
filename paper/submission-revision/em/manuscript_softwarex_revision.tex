@@ -530,13 +530,13 @@ that program ran on the CPU.
 \textbf{Relationship to GENESIS~2.4.}
 GENESIS~2.5 is an independently maintained derivative of GENESIS~2.4, released under
 the same licence as a fork of the project's repository (\texttt{genesis-sim/genesis-2.4},
-last changed in 2019). It is not an official release of the GENESIS project. Its number
+last changed in 2019). It is not an official release of the GENESIS project. Its version number
 continues GENESIS~2. GENESIS~3 took a different path, a modularisation of the simulator
 into stand-alone components based on the Neurospaces
 project~\cite{cornelis2007dendrite,cornelis2008cbi,cornelis2011,cornelis2012python,cornelis2013interop};
 GENESIS~2.5 keeps the code base of GENESIS~2.4 and runs its scripts unchanged. The second
 author has used GENESIS and PGENESIS since his doctoral work~\cite{wojcik2004lsm} and
-met its maintainer, Dave Beeman, at the EU Advanced Course in Computational
+met their maintainer, Dave Beeman, at the EU Advanced Course in Computational
 Neuroscience in \'Obidos in 2001; the first author completed his PhD under the second
 author's supervision in 2023. On 30 September 2026
 we offered the work to the original project: the fixes as a pull request, and
@@ -659,7 +659,7 @@ of the run time on the A100 and
 A100 and \claim{e8_gain_tree_k5000_a40}\,$\pm$\,\claim{e8_gain_tree_k5000_a40_sd}\% on
 the A40, which is within the noise. Graphs change no result, so they are on by default
 for the tree loop. On the spiking network they make no difference within error
-(\claim{e8_gain_spiking_a100}\,$\pm$\,\claim{e8_gain_spiking_a100_sd}\%). There the
+($\claim{e8_gain_spiking_a100}\pm\claim{e8_gain_spiking_a100_sd}$\%). There the
 cost is the host's event delivery and the synchronisation it forces every step.
 
 \item Software functionalities
@@ -696,7 +696,7 @@ lifts the limit, as in all our measurements, and E9 checks that the limit is
 enforced. Under rusticl, which
 submits to the graphics queue, the same kind of limit stops the longest
 single-compartment run: the driver resets the GPU during the network of $N=50\,000$
-cells batched over 50\,000 steps. Run one dispatch per step, the model takes
+cells batched over 50\,000 steps. With one dispatch per step the model takes
 \claim{e9_rusticl_perstep_n50000_s}\,s, slower than the laptop's CPU at
 \claim{e9_t1_cpu_n50000_s}\,s, while ROCm runs it batched in
 \claim{e9_t1_rocm_n50000_s}\,s. Release v2.6.1 splits such a run into dispatches of
@@ -827,7 +827,7 @@ action potential of one cell. NEURON and Arbor agree to
 \claim{vm_ap_peak_neuron_arbor_mv}\,mV at the peak; GENESIS peaks
 \claim{vm_ap_peak_genesis_lower_mv}\,mV lower and fires at
 \claim{vm_rate_genesis_hz}\,Hz against \claim{vm_rate_neuron_hz}\,Hz, because its
-Hodgkin--Huxley rates are written about $-70$\,mV where NEURON's use $-65$\,mV. Firing
+Hodgkin--Huxley rates are referenced to $-70$\,mV where NEURON's use $-65$\,mV. Firing
 does not enter the cost of a model without synapses: with the current on, the GPU time
 of GENESIS is \claim{rate_insensitivity_genesis_gpu}$\times$ and that of Arbor
 \claim{rate_insensitivity_arbor_gpu}$\times$ the time with it off. Traces, script and figure:
@@ -920,20 +920,20 @@ two schedules differ by one step (50\,\textmu s) for some synapses, and the netw
 chaotic, so it amplifies the difference. Over 10\,s of the spiking network, twice the
 length of any comparison above, the GPU's spike train first departs from the CPU's
 after \claim{e5_div_g64_ms}\,ms, in fp64 and in fp32 alike.
-The two precisions part at the same step, so the cause is the order, not rounding. The
+The two precisions diverge at the same step, so the cause is the order, not rounding. The
 CPU is just as sensitive to its own order: with one solver per cell instead of one per
 layer, the same network and seed depart from the first CPU run after
 \claim{e5_div_pcell_ms}\,ms. From then on only statistics can be compared. Against
 the CPU's \claim{e5_rate_cpu_hz}\,Hz, the spike count differs by
-\claim{e5_count_g64_pct}\% in fp64, \claim{e5_count_g32_pct}\% in fp32 and
-\claim{e5_count_pcell_pct}\% for the CPU in the other order; the KS distances
+$\claim{e5_count_g64_pct}$\% in fp64, $\claim{e5_count_g32_pct}$\% in fp32 and
+$\claim{e5_count_pcell_pct}$\% for the CPU in the other order; the KS distances
 between the interspike-interval distributions are \claim{e5_ks_g64},
 \claim{e5_ks_g32} and \claim{e5_ks_pcell}. Four other seeds, other draws of the
 same network, fire at \claim{e5_rate_seed_min_hz}--\claim{e5_rate_seed_max_hz}\,Hz
 with KS distances of \claim{e5_ks_seed_min}--\claim{e5_ks_seed_max}. Each run
 repeats spike for spike on its own backend. So the GPU's spike count differs from the
 CPU's about as much as the CPU's own count changes under another update order. Its
-interspike intervals are closer to the CPU's than that run's are, and both differences
+interspike intervals are closer to the CPU's than those of that run, and both differences
 are far smaller than the change from one draw of the network to another.
 
 \item Reproducing these results
@@ -947,8 +947,8 @@ hardware and computes the same numbers from the new data with the same code, bes
 the published ones: about 14 minutes on an A100, build included, for
 Table~\ref{tab:single}, the run-length speedup and CUDA Graphs, and about 70 minutes
 at the paper's full sizes, about 66 minutes of it after the build (NVIDIA GPU,
-CUDA~12.x). Run so from a fresh clone, the
-10\,s simulations of Section~3(d) gave back the published spike trains spike for
+CUDA~12.x). Run this way from a fresh clone, the
+10\,s simulations of Section~3(d) reproduced the published spike trains spike for
 spike. With \texttt{--cpu-only} it measures the results that need no GPU in
 about three minutes on any Linux machine, and the same path runs in a container (\texttt{docker build -t genesis25-cpu . \&\& docker run
 --rm genesis25-cpu}) with nothing else installed, as in our earlier pipeline for
@@ -967,7 +967,7 @@ Two of the release's changes help every GENESIS user, with or without a GPU. The
 first is the solver fixes. In GENESIS~2.4, several cells under one \texttt{hsolve}
 silently gave wrong voltages under backward Euler: the first cell's were perturbed and
 the others were never computed. Under Crank--Nicolson the solve diverged or crashed.
-A model with one solver per cell is not concerned, and we have not examined versions
+A model with one solver per cell is not affected, and we have not examined versions
 before GENESIS~2.4.
 Networks are often built with one solver for many cells, so published results may be
 affected. GENESIS~2.5
