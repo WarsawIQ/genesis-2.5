@@ -13,8 +13,8 @@ the Hines solver and the quadratic cost of building large models fixed.
 - **Release:** [v2.6.2](https://github.com/WarsawIQ/genesis-2.5/releases/tag/v2.6.2),
   with the source and Linux binaries; archived at [10.5281/zenodo.23451767](https://doi.org/10.5281/zenodo.23451767)
   (all versions: [10.5281/zenodo.21716630](https://doi.org/10.5281/zenodo.21716630)).
-- **Paper:** under review at SoftwareX
-  ([revised manuscript](paper/submission-revision/manuscript_softwarex_revision.pdf)).
+- **Paper:** accepted by SoftwareX on 7 December 2026
+  ([accepted manuscript](paper/submission-revision/manuscript_softwarex_revision.pdf)).
   Its numbers were measured on [v2.6.0](https://doi.org/10.5281/zenodo.23298087).
 - **Capsule:** the CPU-only reproduction runs on Code Ocean,
   [10.24433/CO.9285615.v1](https://doi.org/10.24433/CO.9285615.v1).
