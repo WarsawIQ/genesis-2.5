@@ -145,7 +145,7 @@ def fig_trees(sessions, dest):
         ax.set_xscale("log")
         ax.set_yscale("log")
         plain_log(ax)
-        ax.set_xlabel("neurons ($\\times$16 compartments)")
+        ax.set_xlabel("dendritic trees $N$ ($\\times$16 compartments)")
         ax.set_title(title, fontsize=9)
     axes[0].set_ylabel("speedup over the CPU solver")
     axes[0].legend(frameon=False, fontsize=8)

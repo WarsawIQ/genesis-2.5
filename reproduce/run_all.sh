@@ -6,8 +6,8 @@
 #                                                one solver per layer against one per cell
 #   sh reproduce/run_all.sh --cpu-only           the same, construction up to 1.7 million
 #                                                compartments
-#   sh reproduce/run_all.sh --quick              with an NVIDIA GPU: adds Table 2, the
-#                                                speedup against run length, CUDA Graphs
+#   sh reproduce/run_all.sh --quick              with an NVIDIA GPU: adds Tables 2 and 4,
+#                                                the speedup against run length, CUDA Graphs
 #   sh reproduce/run_all.sh                      adds the whole tree sweep, the work
 #                                                imbalance and the 10 s spiking run
 #   ... --with-simulators                        adds Table 3 and the crossover with Arbor
@@ -149,6 +149,11 @@ if [ "$CPU_ONLY" = 0 ]; then
     run E2 sh cluster_bringup/campaign/E2_ksweep.sh
     run E3 sh cluster_bringup/campaign/E3_tables.sh
     run E8 sh cluster_bringup/campaign/E8_graphs.sh
+    # Table 4's first row: one cell of 2000 and of 8000 compartments, the CPU
+    # solver against the CUDA tree loop (one thread per tree, so one thread here)
+    REPS_SM=2; [ "$MODE" = full ] && REPS_SM=5
+    run single_morphology env SINGLE_OUT="$RESULTS/single_morphology" \
+        sh cluster_bringup/campaign/single_morphology_check.sh "$ROOT" "$REPS_SM"
     if [ "$MODE" = full ]; then
         run E7 sh cluster_bringup/campaign/E7_imbalance.sh
         run E5 sh cluster_bringup/campaign/E5_long_run.sh

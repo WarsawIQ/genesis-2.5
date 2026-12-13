@@ -9,7 +9,8 @@
 
 reproduce/run_all.sh runs the campaign stages (cluster_bringup/campaign/) in the
 reader's mode and leaves their files under <results dir>: campaign/E*_tidy.csv,
-campaign/E5_*_spikes.csv, chanmode/data.csv and ap_check.txt. Every number the
+campaign/E5_*_spikes.csv, chanmode/data.csv, single_morphology/data.csv and
+ap_check.txt. Every number the
 revised manuscript prints is a row of reproduce/claims.csv that names its data
 file and its extractor. This swaps the data file for the reader's file of the
 same experiment and runs the same extractor on it, so the reader's number is
@@ -58,6 +59,7 @@ SOURCES = [
     (r"/(E\d+c?)_[^/]*_tidy\.csv$", "campaign/{0}_*_tidy.csv"),
     (r"/(E5)_[^/]*_spikes\.csv$", "campaign/{0}_*_spikes.csv"),
     (r"/(chanmode)_check_[^/]*/data\.csv$", "chanmode/data.csv"),
+    (r"/(single_morphology)_check_[^/]*/data\.csv$", "single_morphology/data.csv"),
     (r"(accel_regression)_golden\.txt$", "ap_check.txt"),
 ]
 
@@ -67,6 +69,7 @@ NEEDS = {"E2": GPU, "E3": GPU, "E8": GPU, "E5": "a full GPU run (run_all.sh)",
          "E7": "a full GPU run (run_all.sh)",
          "E3c": "the full sizes (run_all.sh --cpu-only, without --quick)",
          "chanmode": "run_all.sh --cpu-only", "accel_regression": "run_all.sh --cpu-only",
+         "single_morphology": GPU,
          "E1": "run_all.sh --with-simulators (NEURON, CoreNEURON, Arbor)",
          "E4": "run_all.sh --with-simulators (Arbor)"}
 ELSEWHERE = [
@@ -118,7 +121,8 @@ def source_of(data):
 
 
 def gpu_of(path):
-    """The '# gpu:' header of the session a reader's (or our) file comes from."""
+    """The '# gpu:' header of the session a reader's (or our) file comes from.
+    single_morphology_check.sh writes '# gpu <name>; <model>' without the colon."""
     raw = re.sub(r"_(tidy|spikes)\.csv$", ".csv", path)
     for p in (raw, path):
         try:
@@ -126,7 +130,7 @@ def gpu_of(path):
                 for line in f:
                     if not line.startswith("#"):
                         break
-                    m = re.match(r"#\s*gpu:\s*(.*)", line)
+                    m = re.match(r"#\s*gpu:?\s+([^;]*)", line)
                     if m:
                         return m.group(1).strip()
         except OSError:
@@ -359,7 +363,9 @@ def stage_ours(dest):
                 if os.path.exists(p):
                     shutil.copy2(p, os.path.join(dest, "campaign", os.path.basename(p)))
         else:
-            shutil.copy2(src, os.path.join(dest, SOURCES[i][1]))
+            target = os.path.join(dest, SOURCES[i][1])
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copy2(src, target)
         n += 1
     return n
 
